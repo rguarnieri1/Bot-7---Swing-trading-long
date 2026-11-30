@@ -1,4 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Linq;
 
 namespace BotCripto.Data;
@@ -34,6 +35,8 @@ public static class BotDatabase
 
             using var conn = new SqlConnection(ConnectionString);
             conn.Open();
+            using (var db = CreateContext())
+                EnsureColumn(db, "NomeTitolo", "nvarchar(200)");
             Console.WriteLine($"✅ Connessione al database: OK ({conn.Database} su {conn.DataSource})");
             return IsAvailable = true;
         }
@@ -41,6 +44,26 @@ public static class BotDatabase
         {
             Console.WriteLine($"❌ Connessione al database: KO - {ex.GetBaseException().Message}");
             return IsAvailable = false;
+        }
+    }
+
+    // Aggiunge una colonna (NULL) alle tabelle esistenti che non l'hanno ancora.
+    // Con ALTER TABLE SQL Server la mette in fondo alla tabella; negli script crea-tabell*.sql è vicino a Symbol.
+    private static void EnsureColumn(BotDbContext db, string column, string sqlType)
+    {
+        foreach (var entity in db.Model.GetEntityTypes().Where(e => e.FindProperty(column) != null && e.GetTableName() != null))
+        {
+            var table = $"[{entity.GetSchema() ?? "dbo"}].[{entity.GetTableName()}]";
+            try
+            {
+                db.Database.ExecuteSqlRaw(
+                    $"IF OBJECT_ID(N'{table}', N'U') IS NOT NULL AND COL_LENGTH(N'{table}', N'{column}') IS NULL " +
+                    $"ALTER TABLE {table} ADD [{column}] {sqlType} NULL;");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"⚠️  Colonna {column} su {table}: {ex.GetBaseException().Message}");
+            }
         }
     }
 

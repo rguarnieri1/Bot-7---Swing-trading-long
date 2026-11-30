@@ -75,6 +75,7 @@ public class CryptoDataService
     private async Task<Dictionary<string, decimal>> GetVolumesAsync()
     {
         var volumes = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+        var names = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
         try
         {
@@ -99,6 +100,7 @@ public class CryptoDataService
                         continue;
 
                     volumes[symbol] = coin.TotalVolume;
+                    names[symbol] = coin.Name;
                 }
             }
         }
@@ -106,6 +108,8 @@ public class CryptoDataService
         {
             Console.WriteLine($"   ❌ CoinGecko Error (dati di volume): {ex.Message}");
         }
+
+        NomeTitoloService.Update(names);
 
         return volumes;
     }
@@ -564,6 +568,9 @@ public class CoinGeckoMarketData
 {
     [JsonProperty("symbol")]
     public string Symbol { get; set; } = "";
+
+    [JsonProperty("name")]
+    public string? Name { get; set; }
 
     [JsonProperty("total_volume")]
     public decimal TotalVolume { get; set; }

@@ -15,6 +15,7 @@ BEGIN
         [Id]               bigint IDENTITY(1,1) NOT NULL,
         [TradeId]          nvarchar(36)    NOT NULL, -- "ID": bot7.bot7_trades.Id dell'operazione chiusa
         [Symbol]           nvarchar(50)    NULL,     -- "Simbolo"
+        [NomeTitolo]       nvarchar(200)   NULL,
         [Strategy]         nvarchar(200)   NULL,     -- "Strategia"
         [IsLong]           bit             NOT NULL, -- "Direzione": 1 = LONG, 0 = SHORT
         [StopLoss]         decimal(38, 18) NULL,     -- "Stop Loss"

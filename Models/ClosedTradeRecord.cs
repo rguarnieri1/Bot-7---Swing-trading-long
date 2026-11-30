@@ -7,6 +7,7 @@ public class ClosedTradeRecord
     public long Id { get; set; }
     public string TradeId { get; set; } = "";   // bot7.bot7_trades.Id
     public string? Symbol { get; set; }
+    public string? NomeTitolo { get; set; }    // nome del titolo (CoinGecko)
     public string? Strategy { get; set; }
     public bool IsLong { get; set; }
     public decimal? StopLoss { get; set; }
@@ -24,6 +25,7 @@ public class ClosedTradeRecord
     {
         TradeId = t.Id,
         Symbol = t.Symbol,
+        NomeTitolo = t.NomeTitolo,
         Strategy = t.Strategy,
         IsLong = t.IsLong,
         StopLoss = t.IsPaperManaged ? t.StopLoss : null,
