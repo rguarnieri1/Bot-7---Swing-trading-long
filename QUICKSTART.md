@@ -173,5 +173,3 @@ foreach (var crypto in cryptos.Take(20))
 ---
 
 **Buon trading! 🚀**
-
-*Il bot è in beta - segnala bug a: roberto.guarnieri2@gmail.com*

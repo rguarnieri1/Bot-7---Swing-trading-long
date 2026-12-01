@@ -4,7 +4,7 @@ Documentazione tecnica basata sul codice sorgente attuale del progetto `1 - Bot 
 
 ## 1. Panoramica
 
-Bot 1 è un'applicazione console .NET 10 per il trading automatico di criptovalute. Analizza periodicamente un ampio paniere di crypto (filtrato per volume 24h ≥ $2.000.000 tramite CoinGecko), applica una strategia trend-following basata su EMA Ribbon con filtro di regime di mercato su BTC (solo long se BTC è rialzista, solo short se è ribassista) e supporto nativo a posizioni short, valida ogni segnale con un modulo di risk management e notifica l'utente (console + log su file; le notifiche desktop toast ed email sono state rimosse, vedi §9). La modalità live è ora un **paper trading engine completo**: i trade vengono aperti e chiusi automaticamente quando il prezzo tocca lo stop loss o il target calcolati dalla strategia, senza inviare alcun ordine reale (vedi §6). Traccia inoltre i motivi di scarto di ogni ciclo (filtro strategia o RiskManager) per diagnosticare perché non vengono generati segnali. Include anche due modalità di backtest (una "reale" basata su candele storiche con simulazione di portafoglio, e una sintetica basata su distribuzioni statistiche).
+Bot 1 è un'applicazione console .NET 10 per il trading automatico di criptovalute. Analizza periodicamente un ampio paniere di crypto (filtrato per volume 24h ≥ $2.000.000 tramite CoinGecko), applica una strategia trend-following basata su EMA Ribbon con filtro di regime di mercato su BTC (solo long se BTC è rialzista, solo short se è ribassista) e supporto nativo a posizioni short, valida ogni segnale con un modulo di risk management e notifica l'utente (console + log su file, vedi §9). La modalità live è ora un **paper trading engine completo**: i trade vengono aperti e chiusi automaticamente quando il prezzo tocca lo stop loss o il target calcolati dalla strategia, senza inviare alcun ordine reale (vedi §6). Traccia inoltre i motivi di scarto di ogni ciclo (filtro strategia o RiskManager) per diagnosticare perché non vengono generati segnali. Include anche due modalità di backtest (una "reale" basata su candele storiche con simulazione di portafoglio, e una sintetica basata su distribuzioni statistiche).
 
 Punto di ingresso: `Program.cs`.
 
@@ -42,7 +42,7 @@ config.json                                  Configurazione "di progetto" (param
 appsettings.json / appsettings.local.json    Non più letto dal codice (vedi §12.1)
 ```
 
-> Nota: `config.json` e `appsettings.json` sono due file di configurazione paralleli con schema diverso, e nessuno dei due è più referenziato da alcuna classe C# (vedi §12): dopo la rimozione delle notifiche email/toast, anche l'ultima sezione di `appsettings.json` effettivamente letta (`Notifications`) è stata eliminata insieme al codice che la consumava.
+> Nota: `config.json` e `appsettings.json` sono due file di configurazione paralleli con schema diverso, e nessuno dei due è più referenziato da alcuna classe C# (vedi §12): dopo la rimozione delle notifiche toast, anche l'ultima sezione di `appsettings.json` effettivamente letta (`Notifications`) è stata eliminata insieme al codice che la consumava.
 
 ## 4. Modelli dati (`Models/Cryptocurrency.cs`)
 
@@ -158,12 +158,12 @@ Commissioni configurate per lato: **0.25%** sia nel ciclo live (`BotSchedulerSer
 
 ## 9. Notifiche (`Services/NotificationService.cs`)
 
-Canali di notifica per ogni segnale generato (solo due, dopo la rimozione di toast desktop e email):
+Canali di notifica per ogni segnale generato (solo due, dopo la rimozione dei toast desktop):
 
 1. **Log su file** — `Logs/signals_yyyy-MM-dd.log`, con timestamp UTC esplicito.
 2. **Console** — output colorato (verde per BUY, rosso per SELL) con tutti gli indicatori, più un beep.
 
-Le notifiche toast Windows (`Windows.UI.Notifications` via script PowerShell) e le notifiche email (SMTP) sono state rimosse insieme alla relativa configurazione: la sezione `Notifications` non esiste più in `appsettings.json`, e la classe non legge più variabili d'ambiente `ENABLE_EMAIL_ALERTS`/`SMTP_*`/`EMAIL_*`. `SendNotificationAsync` ora si limita a log su file + console, ed è chiamata solo all'**apertura** di un segnale/trade; la chiusura di un paper trade (stop/target) viene loggata separatamente da `ReportingService` (vedi §10), non tramite `NotificationService`.
+Le notifiche toast Windows (`Windows.UI.Notifications` via script PowerShell) sono state rimosse insieme alla relativa configurazione: la sezione `Notifications` non esiste più in `appsettings.json`. `SendNotificationAsync` ora si limita a log su file + console, ed è chiamata solo all'**apertura** di un segnale/trade; la chiusura di un paper trade (stop/target) viene loggata separatamente da `ReportingService` (vedi §10), non tramite `NotificationService`.
 
 ## 10. Persistenza e reportistica (`Services/ReportingService.cs`)
 
@@ -209,7 +209,7 @@ Backtest reale su **dati storici veri** scaricati da `CryptoDataService.GetHisto
 
 ### 12.1 `appsettings.json` / `appsettings.local.json`
 
-Sezioni presenti nel file: `CryptoExchange`, `TradingSettings`, `MarketMonitoring`, `Logging`. Nessuna di queste sezioni è effettivamente letta dal codice: sono documentative/predisposte per uso futuro (i parametri realmente attivi restano quelli hardcoded nelle classi o passati da `Program.cs`, vedi §14). La sezione `Notifications` (letta in precedenza da `NotificationService` per email/toast) è stata rimossa insieme al codice che la consumava (§9).
+Sezioni presenti nel file: `CryptoExchange`, `TradingSettings`, `MarketMonitoring`, `Logging`. Nessuna di queste sezioni è effettivamente letta dal codice: sono documentative/predisposte per uso futuro (i parametri realmente attivi restano quelli hardcoded nelle classi o passati da `Program.cs`, vedi §14). La sezione `Notifications` (letta in precedenza da `NotificationService` per i toast) è stata rimossa insieme al codice che la consumava (§9).
 
 ### 12.2 `config.json`
 

@@ -354,7 +354,6 @@ Controllare uso risorse:
 
 ## 📞 Support & Feedback
 
-**Email**: roberto.guarnieri2@gmail.com  
 **GitHub**: Disponibile su request  
 **Version**: 1.0.0  
 **Status**: ✅ Production Ready

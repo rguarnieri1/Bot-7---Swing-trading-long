@@ -341,7 +341,6 @@ Data/Reports/Weekly_*.txt ← Rapporti settimanali
 
 ## 📞 Support
 
-**Email**: roberto.guarnieri2@gmail.com  
 **Versione**: 1.0.0  
 **Status**: Production Ready  
 **Licenza**: Personal Use  

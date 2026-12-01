@@ -152,9 +152,8 @@ Modifica `Services/NotificationService.cs` per cambiare il formato o il canale:
 ```csharp
 public async Task SendNotificationAsync(AnalysisResult result)
 {
-    // Aggiungi il tuo tipo di notifica (email, Slack, webhook, etc.)
+    // Aggiungi il tuo tipo di notifica (Slack, webhook, etc.)
     await SendToSlackAsync(result);
-    await SendToEmailAsync(result);
     
     // Notifiche di default
     LogToFile(FormatNotification(result));

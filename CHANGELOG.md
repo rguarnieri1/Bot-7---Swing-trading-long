@@ -173,12 +173,6 @@ Default: 4h (4 ore) per l'analisi intraday
 - .NET 8 Framework
 - Technical Analysis concepts
 
-### 📧 Support
-
-Email: roberto.guarnieri2@gmail.com
-
----
-
 **Version**: 1.0.0  
 **Release Date**: 2026-08-31  
 **Status**: Production Ready (Monitoring Mode)  
